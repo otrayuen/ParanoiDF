@@ -6711,7 +6711,6 @@ def _preceded_by_dict_close(content, start, keyword):
     while index >= start and content[index] in ' \t\r\n\x00\x0c':
         index -= 1
     return index > start and content[index - 1:index + 1] == '>>'
-
 def _direct_stream_length(dictionary):
     '''Direct /Length integer, ignoring /Length1 and indirect /Length N 0 R.'''
     if not dictionary:
@@ -7958,12 +7957,30 @@ class PDFParser :
                         self.readUntilEndOfLine(content)
                         self.readSymbol(content, '\r', False)
                         self.readSymbol(content, '\n', False)
-                        ret = self.readUntilSymbol(content, 'endstream')
-                        if ret[0] == -1:
-                            stream = content[self.charCounter:]
+                        dataStart = self.charCounter
+                        length = _direct_stream_length(dictContent)
+                        earlyEnd = -1
+                        dataEnd = None
+                        if length is not None and length >= 0:
+                            dataEnd = dataStart + length
+                            if dataEnd <= len(content):
+                                earlyEnd = content.find('endstream', dataStart, dataEnd)
+                        if earlyEnd != -1:
+                            # /Length runs past this "endstream", so the bytes are
+                            # stream data. Stopping here drops the rest of the
+                            # stream, and a Flate payload that contains the word
+                            # fails to decode.
+                            stream = content[dataStart:dataEnd]
+                            self.charCounter = dataEnd
+                            self.readSpaces(content)
+                            self.readSymbol(content, 'endstream', False)
                         else:
-                            stream = ret[1]
-                            self.readSymbol(content, 'endstream')
+                            ret = self.readUntilSymbol(content, 'endstream')
+                            if ret[0] == -1:
+                                stream = content[self.charCounter:]
+                            else:
+                                stream = ret[1]
+                                self.readSymbol(content, 'endstream')
                         ret = self.createPDFStream(dictContent, stream)
                         if ret[0] == -1:
                             return ret
