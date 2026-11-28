@@ -163,7 +163,7 @@ class EndstreamInsideStreamTest(unittest.TestCase):
         status, pdf = PDFParser().parse(os.path.join(root, 'docs', 'Functionality.pdf'))
         self.assertEqual(status, 0)
         body = pdf.body[0]
-        self.assertEqual(len(body.getObjectsIds()), 244)
+        self.assertEqual(len(body.getObjectsIds()), 589)
         self.assertEqual(pdf.getErrors(), [])
         stream = body.getObject(13)
         self.assertEqual(len(stream.getRawStream()), 12222)

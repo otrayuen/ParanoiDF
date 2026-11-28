@@ -133,7 +133,9 @@ class EndobjInsideObjectTest(unittest.TestCase):
         status, pdf = PDFParser().parse(os.path.join(root, 'docs', 'Functionality.pdf'))
         self.assertEqual(status, 0)
         body = pdf.body[0]
-        self.assertEqual(len(body.getObjectsIds()), 244)
+        # The cross-reference split no longer stops at the word "xref" in page
+        # content, so this file keeps every object instead of the first 244.
+        self.assertEqual(len(body.getObjectsIds()), 589)
         self.assertEqual(pdf.getErrors(), [])
         stream = body.getObject(13)
         # /Length is 12220. The reader also keeps the EOL that sits before endstream.

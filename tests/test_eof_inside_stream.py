@@ -154,7 +154,7 @@ class EofInsideStreamTest(unittest.TestCase):
         status, pdf = PDFParser().parse(os.path.join(root, 'docs', 'Functionality.pdf'))
         self.assertEqual(status, 0)
         self.assertEqual(pdf.getUpdates(), 0)
-        self.assertEqual(len(pdf.body[0].getObjectsIds()), 244)
+        self.assertEqual(len(pdf.body[0].getObjectsIds()), 589)
         self.assertEqual(pdf.getErrors(), [])
 
 
